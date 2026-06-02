@@ -4,6 +4,8 @@ stages:
 variables:
   DOCKERFILE: Dockerfile
   KANIKO_VERSION: "v1.23.2"
+  # Internal registry URL (resolves inside cluster, avoids nip.io DNS)
+  INTERNAL_REGISTRY: "gitlab-registry.gitlab.svc.cluster.local:5000"
 
 build-image:
   stage: build
@@ -12,23 +14,24 @@ build-image:
     entrypoint: [""]
   before_script:
     - mkdir -p /kaniko
-    - echo "{\"auths\":{\"$CI_REGISTRY\":{\"username\":\"$CI_REGISTRY_USER\",\"password\":\"$CI_REGISTRY_PASSWORD\"}}}" > /kaniko/.docker/config.json
+    - echo "{\"auths\":{\"${INTERNAL_REGISTRY}\":{\"username\":\"${CI_REGISTRY_USER}\",\"password\":\"${CI_REGISTRY_PASSWORD}\"}}}" > /kaniko/.docker/config.json
   script:
     - echo "Building camofox-browser for amd64"
+    - INTERNAL_IMAGE="${INTERNAL_REGISTRY}/${CI_PROJECT_PATH}"
     - |
       /kaniko/executor \
         --dockerfile=${DOCKERFILE} \
         --context=${CI_PROJECT_DIR} \
-        --destination=${CI_REGISTRY_IMAGE}:amd64 \
-        --destination=${CI_REGISTRY_IMAGE}:${CI_COMMIT_SHORT_SHA} \
+        --destination=${INTERNAL_IMAGE}:amd64 \
+        --destination=${INTERNAL_IMAGE}:${CI_COMMIT_SHORT_SHA} \
         --cache=true \
-        --cache-repo=${CI_REGISTRY_IMAGE}/cache \
+        --cache-repo=${INTERNAL_IMAGE}/cache \
         --cache-ttl=168h \
         --snapshot-mode=redo \
         --use-new-run \
         --single-snapshot \
-        --skip-tls-verify \
-        --skip-tls-verify-pull
+        --insecure \
+        --insecure-pull
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   tags:
