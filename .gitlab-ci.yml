@@ -27,7 +27,9 @@ build-image:
         --cache-ttl=168h \
         --snapshot-mode=redo \
         --use-new-run \
-        --single-snapshot
+        --single-snapshot \
+        --insecure \
+        --insecure-pull
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   tags:
