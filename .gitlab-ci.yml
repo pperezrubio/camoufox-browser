@@ -28,8 +28,8 @@ build-image:
         --snapshot-mode=redo \
         --use-new-run \
         --single-snapshot \
-        --insecure \
-        --insecure-pull
+        --skip-tls-verify \
+        --skip-tls-verify-pull
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   tags:
