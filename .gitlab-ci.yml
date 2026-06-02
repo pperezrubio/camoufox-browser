@@ -9,7 +9,7 @@ variables:
 build-image:
   stage: build
   image:
-    name: gcr.io/kaniko-project/executor:${KANIKO_VERSION}
+    name: gcr.io/kaniko-project/executor:${KANIKO_VERSION}-debug
     entrypoint: [""]
   before_script:
     - mkdir -p /kaniko
