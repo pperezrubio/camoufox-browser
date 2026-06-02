@@ -2,7 +2,6 @@ stages:
   - build
 
 variables:
-  FORGEJO_IMAGE: "${FORGEJO_REGISTRY}/pedro/camofox-browser/camofox-browser"
   DOCKERFILE: Dockerfile
   KANIKO_VERSION: "v1.23.2"
 
@@ -13,17 +12,17 @@ build-image:
     entrypoint: [""]
   before_script:
     - mkdir -p /kaniko
-    - echo "${FORGEJO_DOCKER_CONFIG}" > /kaniko/.docker/config.json
+    - echo "{\"auths\":{\"$CI_REGISTRY\":{\"username\":\"$CI_REGISTRY_USER\",\"password\":\"$CI_REGISTRY_PASSWORD\"}}}" > /kaniko/.docker/config.json
   script:
     - echo "Building camofox-browser for amd64"
     - |
       /kaniko/executor \
         --dockerfile=${DOCKERFILE} \
         --context=${CI_PROJECT_DIR} \
-        --destination=${FORGEJO_IMAGE}:amd64 \
-        --destination=${FORGEJO_IMAGE}:${CI_COMMIT_SHORT_SHA} \
+        --destination=${CI_REGISTRY_IMAGE}:amd64 \
+        --destination=${CI_REGISTRY_IMAGE}:${CI_COMMIT_SHORT_SHA} \
         --cache=true \
-        --cache-repo=${FORGEJO_REGISTRY}/pedro/camofox-browser/cache \
+        --cache-repo=${CI_REGISTRY_IMAGE}/cache \
         --cache-ttl=168h \
         --snapshot-mode=redo \
         --use-new-run \
