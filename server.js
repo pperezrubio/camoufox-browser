@@ -1849,7 +1849,7 @@ app.post('/tabs/:tabId/back', async (req, res) => {
   const tabId = req.params.tabId;
   
   try {
-    const { userId } = req.body;
+    const userId = req.body?.userId || req.query?.userId;
     const session = sessions.get(normalizeUserId(userId));
     const found = session && findTab(session, tabId);
     if (!found) return res.status(404).json({ error: 'Tab not found' });
@@ -1885,7 +1885,7 @@ app.post('/tabs/:tabId/forward', async (req, res) => {
   const tabId = req.params.tabId;
   
   try {
-    const { userId } = req.body;
+    const userId = req.body?.userId || req.query?.userId;
     const session = sessions.get(normalizeUserId(userId));
     const found = session && findTab(session, tabId);
     if (!found) return res.status(404).json({ error: 'Tab not found' });
