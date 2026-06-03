@@ -16,19 +16,12 @@ build-image:
   before_script:
     - mkdir -p /kaniko/.docker
     - |
-      if [ -z "${FORGEJO_REGISTRY_USER:-}" ]; then
-        echo "FORGEJO_REGISTRY_USER is required" >&2
+      if [ -z "${FORGEJO_DOCKER_CONFIG:-}" ]; then
+        echo "FORGEJO_DOCKER_CONFIG is required" >&2
         exit 1
       fi
 
-      FORGEJO_REGISTRY_PASSWORD="${FORGEJO_REGISTRY_PASSWORD:-${FORGEJO_REGISTRY_TOKEN:-}}"
-      if [ -z "${FORGEJO_REGISTRY_PASSWORD}" ]; then
-        echo "FORGEJO_REGISTRY_PASSWORD or FORGEJO_REGISTRY_TOKEN is required" >&2
-        exit 1
-      fi
-
-      auth="$(printf '%s:%s' "${FORGEJO_REGISTRY_USER}" "${FORGEJO_REGISTRY_PASSWORD}" | base64 | tr -d '\n')"
-      printf '{"auths":{"%s":{"auth":"%s"}}}\n' "${FORGEJO_REGISTRY}" "${auth}" > /kaniko/.docker/config.json
+      printf '%s' "${FORGEJO_DOCKER_CONFIG}" > /kaniko/.docker/config.json
   script:
     - echo "Building camofox-browser for amd64"
     - |
