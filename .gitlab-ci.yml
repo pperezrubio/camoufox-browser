@@ -36,7 +36,8 @@ build-image:
         --cache-ttl=168h \
         --snapshot-mode=redo \
         --use-new-run \
-        --single-snapshot
+        --single-snapshot \
+        --skip-tls-verify-registry=${FORGEJO_REGISTRY}
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   tags:
