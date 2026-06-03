@@ -4,7 +4,8 @@ stages:
 variables:
   DOCKERFILE: Dockerfile
   KANIKO_VERSION: "v1.23.2"
-  INTERNAL_REGISTRY: "gitlab-registry.gitlab.svc.cluster.local:5000"
+  FORGEJO_REGISTRY: "forgejo-lab.tailb4c8de.ts.net"
+  FORGEJO_IMAGE: "forgejo-lab.tailb4c8de.ts.net/pedro/camofox-browser/camofox-browser"
   NPM_REGISTRY: "http://nexus-nexus3.nexus.svc.cluster.local:8081/repository/npm-proxy"
 
 build-image:
@@ -13,26 +14,36 @@ build-image:
     name: gcr.io/kaniko-project/executor:${KANIKO_VERSION}-debug
     entrypoint: [""]
   before_script:
-    - mkdir -p /kaniko
-    - echo "{\"auths\":{\"${INTERNAL_REGISTRY}\":{\"username\":\"${CI_REGISTRY_USER}\",\"password\":\"${CI_REGISTRY_PASSWORD}\"}}}" > /kaniko/.docker/config.json
+    - mkdir -p /kaniko/.docker
+    - |
+      if [ -z "${FORGEJO_REGISTRY_USER:-}" ]; then
+        echo "FORGEJO_REGISTRY_USER is required" >&2
+        exit 1
+      fi
+
+      FORGEJO_REGISTRY_PASSWORD="${FORGEJO_REGISTRY_PASSWORD:-${FORGEJO_REGISTRY_TOKEN:-}}"
+      if [ -z "${FORGEJO_REGISTRY_PASSWORD}" ]; then
+        echo "FORGEJO_REGISTRY_PASSWORD or FORGEJO_REGISTRY_TOKEN is required" >&2
+        exit 1
+      fi
+
+      auth="$(printf '%s:%s' "${FORGEJO_REGISTRY_USER}" "${FORGEJO_REGISTRY_PASSWORD}" | base64 | tr -d '\n')"
+      printf '{"auths":{"%s":{"auth":"%s"}}}\n' "${FORGEJO_REGISTRY}" "${auth}" > /kaniko/.docker/config.json
   script:
     - echo "Building camofox-browser for amd64"
-    - INTERNAL_IMAGE="${INTERNAL_REGISTRY}/${CI_PROJECT_PATH}"
     - |
       /kaniko/executor \
         --dockerfile=${DOCKERFILE} \
         --context=${CI_PROJECT_DIR} \
-        --destination=${INTERNAL_IMAGE}:amd64 \
-        --destination=${INTERNAL_IMAGE}:${CI_COMMIT_SHORT_SHA} \
+        --destination=${FORGEJO_IMAGE}:amd64 \
+        --destination=${FORGEJO_IMAGE}:${CI_COMMIT_SHORT_SHA} \
         --build-arg=NPM_REGISTRY=${NPM_REGISTRY} \
         --cache=true \
-        --cache-repo=${INTERNAL_IMAGE}/cache \
+        --cache-repo=${FORGEJO_IMAGE}/cache \
         --cache-ttl=168h \
         --snapshot-mode=redo \
         --use-new-run \
-        --single-snapshot \
-        --insecure \
-        --insecure-pull
+        --single-snapshot
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   tags:
