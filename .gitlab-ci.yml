@@ -4,8 +4,8 @@ stages:
 variables:
   DOCKERFILE: Dockerfile
   KANIKO_VERSION: "v1.23.2"
-  # Internal registry URL (resolves inside cluster, avoids nip.io DNS)
   INTERNAL_REGISTRY: "gitlab-registry.gitlab.svc.cluster.local:5000"
+  NPM_REGISTRY: "http://nexus-nexus3.nexus.svc.cluster.local:8081/repository/npm-proxy"
 
 build-image:
   stage: build
@@ -24,6 +24,7 @@ build-image:
         --context=${CI_PROJECT_DIR} \
         --destination=${INTERNAL_IMAGE}:amd64 \
         --destination=${INTERNAL_IMAGE}:${CI_COMMIT_SHORT_SHA} \
+        --build-arg=NPM_REGISTRY=${NPM_REGISTRY} \
         --cache=true \
         --cache-repo=${INTERNAL_IMAGE}/cache \
         --cache-ttl=168h \

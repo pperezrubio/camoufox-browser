@@ -55,7 +55,8 @@ RUN mkdir -p /home/node/.cache/camoufox \
 WORKDIR /app
 
 COPY package.json package-lock.json ./
-RUN npm ci --omit=dev \
+ARG NPM_REGISTRY=https://registry.npmjs.org
+RUN npm ci --omit=dev --registry=${NPM_REGISTRY} \
     && rm -rf /root/.cache/camoufox
 
 COPY server.js ./
