@@ -481,9 +481,6 @@ function getTotalTabCount() {
 async function launchBrowserInstance() {
   const hostOS = getHostOS();
   const proxy = buildProxyConfig();
-  const browserExecutablePath = hostOS === 'macos'
-    ? path.join(CONFIG.browserInstallDir, '..', 'MacOS', 'camoufox')
-    : path.join(CONFIG.browserInstallDir, 'camoufox-bin');
   const browserRuntimeDirs = [
     CONFIG.browserRuntimeHome,
     CONFIG.browserRuntimeCacheDir,
@@ -504,7 +501,7 @@ async function launchBrowserInstance() {
     enable_cache: true,
     proxy: proxy,
     geoip: !!proxy,
-    executable_path: browserExecutablePath,
+    ...(CONFIG.browserExecutablePath ? { executable_path: CONFIG.browserExecutablePath } : {}),
   });
   options.proxy = normalizePlaywrightProxy(options.proxy);
   options.env = {
