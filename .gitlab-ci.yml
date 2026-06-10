@@ -4,8 +4,6 @@ stages:
 variables:
   DOCKERFILE: Dockerfile
   KANIKO_VERSION: "v1.23.2"
-  FORGEJO_REGISTRY: "$FORGEJO_REGISTRY_URL"
-  IMAGE_PATH: $FORGEJO_REGISTRY_URL/pedro/homelab-images/camofox-browser
   NPM_REGISTRY: "http://nexus-nexus3.nexus.svc.cluster.local:8081/repository/npm-proxy"
 
 build-image:
@@ -16,25 +14,29 @@ build-image:
   before_script:
     - mkdir -p /kaniko/.docker
     - |
-        exit 1
-      fi
-
+      cat > /kaniko/.docker/config.json <<JSONEOF
+      {
+        "auths": {
+          "$FORGEJO_REGISTRY_URL": {
+            "username": "$FORGEJO_REGISTRY_USER",
+            "password": "$FORGEJO_REGISTRY_PASS"
+          }
+        }
+      }
+      JSONEOF
+    - echo "$FORGEJO_REGISTRY_CA" >> /kaniko/ssl/certs/ca-certificates.crt
   script:
     - echo "Building camofox-browser for amd64"
     - |
       /kaniko/executor \
         --dockerfile=${DOCKERFILE} \
         --context=${CI_PROJECT_DIR} \
-        --destination=${FORGEJO_IMAGE}:amd64 \
-        --destination=${FORGEJO_IMAGE}:${CI_COMMIT_SHORT_SHA} \
+        --destination=$FORGEJO_REGISTRY_URL/pedro/homelab-images/camofox-browser:${CI_COMMIT_SHORT_SHA} \
+        --destination=$FORGEJO_REGISTRY_URL/pedro/homelab-images/camofox-browser:latest \
         --build-arg=NPM_REGISTRY=${NPM_REGISTRY} \
-        --cache=true \
-        --cache-repo=${FORGEJO_IMAGE}/cache \
-        --cache-ttl=168h \
-        --snapshot-mode=redo \
-        --use-new-run \
-        --single-snapshot
+        --cache=false
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_PIPELINE_SOURCE == "web"
   tags:
     - kubernetes
