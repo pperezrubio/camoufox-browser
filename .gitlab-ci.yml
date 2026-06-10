@@ -4,8 +4,8 @@ stages:
 variables:
   DOCKERFILE: Dockerfile
   KANIKO_VERSION: "v1.23.2"
-  FORGEJO_REGISTRY: "forgejo-lab.tailb4c8de.ts.net"
-  FORGEJO_IMAGE: "forgejo-lab.tailb4c8de.ts.net/pedro/camofox-browser/camofox-browser"
+  FORGEJO_REGISTRY: "$FORGEJO_REGISTRY_URL"
+  IMAGE_PATH: $FORGEJO_REGISTRY_URL/pedro/homelab-images/camofox-browser
   NPM_REGISTRY: "http://nexus-nexus3.nexus.svc.cluster.local:8081/repository/npm-proxy"
 
 build-image:
@@ -16,12 +16,9 @@ build-image:
   before_script:
     - mkdir -p /kaniko/.docker
     - |
-      if [ -z "${FORGEJO_DOCKER_CONFIG:-}" ]; then
-        echo "FORGEJO_DOCKER_CONFIG is required" >&2
         exit 1
       fi
 
-      printf '%s' "${FORGEJO_DOCKER_CONFIG}" > /kaniko/.docker/config.json
   script:
     - echo "Building camofox-browser for amd64"
     - |
