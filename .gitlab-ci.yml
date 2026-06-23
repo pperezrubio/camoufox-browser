@@ -5,38 +5,72 @@ variables:
   DOCKERFILE: Dockerfile
   KANIKO_VERSION: "v1.23.2"
   NPM_REGISTRY: "http://nexus-nexus3.nexus.svc.cluster.local:8081/repository/npm-proxy"
+  NEXUS_DOCKER_GROUP: "nexus-nexus3.nexus.svc.cluster.local:8083"
+  NEXUS_DOCKER_HOSTED: "nexus-nexus3.nexus.svc.cluster.local:8082"
 
 build-image:
   stage: build
   image:
     name: gcr.io/kaniko-project/executor:${KANIKO_VERSION}-debug
     entrypoint: [""]
+  interruptible: true
   before_script:
-    - mkdir -p /kaniko/.docker
+    - mkdir -p /kaniko
     - |
-      cat > /kaniko/.docker/config.json <<JSONEOF
+      cat > /kaniko/.docker/config.json <<JSON
       {
         "auths": {
-          "$FORGEJO_REGISTRY_URL": {
-            "username": "$FORGEJO_REGISTRY_USER",
-            "password": "$FORGEJO_REGISTRY_PASS"
+          "${NEXUS_DOCKER_HOSTED}": {
+            "username": "admin",
+            "password": "${NEXUS_PASSWORD}"
+          },
+          "${NEXUS_DOCKER_GROUP}": {
+            "username": "admin",
+            "password": "${NEXUS_PASSWORD}"
           }
         }
       }
-      JSONEOF
-    - echo "$FORGEJO_REGISTRY_CA" >> /kaniko/ssl/certs/ca-certificates.crt
+      JSON
   script:
-    - echo "Building camofox-browser for amd64"
+    - echo "Building camofox-browser for amd64 (Nexus-backed Kaniko)"
     - |
       /kaniko/executor \
         --dockerfile=${DOCKERFILE} \
         --context=${CI_PROJECT_DIR} \
-        --destination=$FORGEJO_REGISTRY_URL/pedro/homelab-images/camofox-browser:${CI_COMMIT_SHORT_SHA} \
-        --destination=$FORGEJO_REGISTRY_URL/pedro/homelab-images/camofox-browser:latest \
+        --destination=${NEXUS_DOCKER_HOSTED}/pedro/homelab-images/camofox-browser:${CI_COMMIT_SHORT_SHA} \
+        --destination=${NEXUS_DOCKER_HOSTED}/pedro/homelab-images/camofox-browser:latest \
         --build-arg=NPM_REGISTRY=${NPM_REGISTRY} \
-        --cache=false
+        --cache=true \
+        --cache-repo=${NEXUS_DOCKER_HOSTED}/${CI_PROJECT_PATH}/camofox-browser-cache \
+        --cache-ttl=336h \
+        --cache-copy-layers=true \
+        --cache-run-layers=true \
+        --compressed-caching=true \
+        --registry-map="docker.io=${NEXUS_DOCKER_GROUP};registry.k8s.io=${NEXUS_DOCKER_GROUP};gcr.io=${NEXUS_DOCKER_GROUP};ghcr.io=${NEXUS_DOCKER_GROUP};quay.io=${NEXUS_DOCKER_GROUP};mcr.microsoft.com=${NEXUS_DOCKER_GROUP};cgr.dev=${NEXUS_DOCKER_GROUP};mirror.gcr.io=${NEXUS_DOCKER_GROUP}" \
+        --skip-tls-verify-registry=${NEXUS_DOCKER_GROUP} \
+        --skip-tls-verify-registry=${NEXUS_DOCKER_HOSTED} \
+        --insecure \
+        --insecure-pull \
+        --snapshot-mode=redo \
+        --use-new-run=true \
+        --push-retry=3 \
+        --image-download-retry=3 \
+        --image-fs-extract-retry=2 \
+        --digest-file=/workspace/digest.txt \
+        --image-name-with-digest-file=/workspace/image-ref.txt
+  artifacts:
+    paths:
+      - /workspace/digest.txt
+      - /workspace/image-ref.txt
+    expire_in: 30 days
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      changes:
+        - src/**/*
+        - Dockerfile
+        - .gitlab-ci.yml
+        - package.json
+        - package-lock.json
     - if: $CI_PIPELINE_SOURCE == "web"
   tags:
     - kubernetes
