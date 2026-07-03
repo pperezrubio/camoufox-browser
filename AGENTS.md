@@ -1,4 +1,4 @@
-# camofox-browser Agent Guide
+# camoufox-browser Agent Guide
 
 Headless browser automation server for AI agents. Run locally or deploy to any cloud provider.
 
@@ -134,8 +134,8 @@ npm run test:debug    # With server output
 ## Docker
 
 ```bash
-docker build -t camofox-browser .
-docker run -p 9377:9377 camofox-browser
+docker build -t camoufox-browser .
+docker run -p 9377:9377 camoufox-browser
 ```
 
 ## Key Files

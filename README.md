@@ -1,9 +1,9 @@
 <div align="center">
-  <img src="fox.png" alt="camofox-browser" width="200" />
-  <h1>camofox-browser</h1>
+  <img src="fox.png" alt="camoufox-browser" width="200" />
+  <h1>camoufox-browser</h1>
   <p><strong>Anti-detection browser server for AI agents, powered by Camoufox</strong></p>
   <p>
-    <a href="https://github.com/jo-inc/camofox-browser/actions"><img src="https://img.shields.io/badge/build-passing-brightgreen" alt="Build" /></a>
+    <a href="https://github.com/jo-inc/camoufox-browser/actions"><img src="https://img.shields.io/badge/build-passing-brightgreen" alt="Build" /></a>
     <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/license-MIT-blue" alt="License" /></a>
     <a href="https://camoufox.com"><img src="https://img.shields.io/badge/engine-Camoufox-red" alt="Camoufox" /></a>
     <a href="https://hub.docker.com"><img src="https://img.shields.io/badge/docker-ready-blue" alt="Docker" /></a>
@@ -58,16 +58,16 @@ The Docker image includes yt-dlp. For local dev, install it for the `/youtube/tr
 ### OpenClaw Plugin
 
 ```bash
-openclaw plugins install @askjo/camofox-browser
+openclaw plugins install @askjo/camoufox-browser
 ```
 
-**Tools:** `camofox_create_tab` · `camofox_snapshot` · `camofox_click` · `camofox_type` · `camofox_navigate` · `camofox_scroll` · `camofox_screenshot` · `camofox_close_tab` · `camofox_list_tabs` · `camofox_import_cookies`
+**Tools:** `camoufox_create_tab` · `camoufox_snapshot` · `camoufox_click` · `camoufox_type` · `camoufox_navigate` · `camoufox_scroll` · `camoufox_screenshot` · `camoufox_close_tab` · `camoufox_list_tabs` · `camoufox_import_cookies`
 
 ### Standalone
 
 ```bash
-git clone https://github.com/jo-inc/camofox-browser
-cd camofox-browser
+git clone https://github.com/jo-inc/camoufox-browser
+cd camoufox-browser
 npm install
 npm start  # downloads Camoufox on first run (~300MB)
 ```
@@ -77,8 +77,8 @@ Default port is `9377`. See [Environment Variables](#environment-variables) for 
 ### Docker
 
 ```bash
-docker build -t camofox-browser .
-docker run -p 9377:9377 camofox-browser
+docker build -t camoufox-browser .
+docker run -p 9377:9377 camoufox-browser
 ```
 
 ### Fly.io / Railway
@@ -103,15 +103,15 @@ openssl rand -hex 32
 **2. Set the environment variable before starting OpenClaw:**
 
 ```bash
-export CAMOFOX_API_KEY="your-generated-key"
+export CAMOUFOX_API_KEY="your-generated-key"
 openclaw start
 ```
 
 The same key is used by both the plugin (to authenticate requests) and the server (to verify them). Both run from the same environment — set it once.
 
-> **Why an env var?** The key is a secret. Plugin config in `openclaw.json` is stored in plaintext, so secrets don't belong there. Set `CAMOFOX_API_KEY` in your shell profile, systemd unit, Docker env, or Fly.io secrets.
+> **Why an env var?** The key is a secret. Plugin config in `openclaw.json` is stored in plaintext, so secrets don't belong there. Set `CAMOUFOX_API_KEY` in your shell profile, systemd unit, Docker env, or Fly.io secrets.
 
-> **Cookie import is disabled by default.** If `CAMOFOX_API_KEY` is not set, the server rejects all cookie requests with 403.
+> **Cookie import is disabled by default.** If `CAMOUFOX_API_KEY` is not set, the server rejects all cookie requests with 403.
 
 **3. Export cookies from your browser:**
 
@@ -120,31 +120,31 @@ Install a browser extension that exports Netscape-format cookie files (e.g., "co
 **4. Place the cookie file:**
 
 ```bash
-mkdir -p ~/.camofox/cookies
-cp ~/Downloads/linkedin_cookies.txt ~/.camofox/cookies/linkedin.txt
+mkdir -p ~/.camoufox/cookies
+cp ~/Downloads/linkedin_cookies.txt ~/.camoufox/cookies/linkedin.txt
 ```
 
-The default directory is `~/.camofox/cookies/`. Override with `CAMOFOX_COOKIES_DIR`.
+The default directory is `~/.camoufox/cookies/`. Override with `CAMOUFOX_COOKIES_DIR`.
 
 **5. Ask your agent to import them:**
 
 > Import my LinkedIn cookies from linkedin.txt
 
-The agent calls `camofox_import_cookies` → reads the file → POSTs to the server with the Bearer token → cookies are injected into the browser session. Subsequent `camofox_create_tab` calls to linkedin.com will be authenticated.
+The agent calls `camoufox_import_cookies` → reads the file → POSTs to the server with the Bearer token → cookies are injected into the browser session. Subsequent `camoufox_create_tab` calls to linkedin.com will be authenticated.
 
 #### How it works
 
 ```
-~/.camofox/cookies/linkedin.txt          (Netscape format, on disk)
+~/.camoufox/cookies/linkedin.txt          (Netscape format, on disk)
         │
         ▼
-camofox_import_cookies tool              (parses file, filters by domain)
+camoufox_import_cookies tool              (parses file, filters by domain)
         │
         ▼  POST /sessions/:userId/cookies
-        │  Authorization: Bearer <CAMOFOX_API_KEY>
+        │  Authorization: Bearer <CAMOUFOX_API_KEY>
         │  Body: { cookies: [Playwright cookie objects] }
         ▼
-camofox server                           (validates, sanitizes, injects)
+camoufox server                           (validates, sanitizes, injects)
         │
         ▼  context.addCookies(...)
         │
@@ -160,7 +160,7 @@ Camoufox browser session                 (authenticated browsing)
 ```bash
 curl -X POST http://localhost:9377/sessions/agent1/cookies \
   -H 'Content-Type: application/json' \
-  -H 'Authorization: Bearer YOUR_CAMOFOX_API_KEY' \
+  -H 'Authorization: Bearer YOUR_CAMOUFOX_API_KEY' \
   -d '{"cookies":[{"name":"foo","value":"bar","domain":"example.com","path":"/","expires":-1,"httpOnly":false,"secure":false}]}'
 ```
 
@@ -168,14 +168,14 @@ curl -X POST http://localhost:9377/sessions/agent1/cookies \
 
 ```bash
 docker run -p 9377:9377 \
-  -e CAMOFOX_API_KEY="your-generated-key" \
-  -v ~/.camofox/cookies:/home/node/.camofox/cookies:ro \
-  camofox-browser
+  -e CAMOUFOX_API_KEY="your-generated-key" \
+  -v ~/.camoufox/cookies:/home/node/.camoufox/cookies:ro \
+  camoufox-browser
 ```
 
 For Fly.io:
 ```bash
-fly secrets set CAMOFOX_API_KEY="your-generated-key"
+fly secrets set CAMOUFOX_API_KEY="your-generated-key"
 ```
 
 ### Proxy + GeoIP
@@ -200,7 +200,7 @@ docker run -p 9377:9377 \
   -e PROXY_PORT=46040 \
   -e PROXY_USERNAME=myuser \
   -e PROXY_PASSWORD=mypass \
-  camofox-browser
+  camoufox-browser
 ```
 
 When a proxy is configured:
@@ -321,10 +321,10 @@ Reddit macros return JSON directly (no HTML parsing needed):
 
 | Variable | Description | Default |
 |----------|-------------|---------|
-| `CAMOFOX_PORT` | Server port | `9377` |
-| `CAMOFOX_API_KEY` | Enable cookie import endpoint (disabled if unset) | - |
-| `CAMOFOX_ADMIN_KEY` | Required for `POST /stop` | - |
-| `CAMOFOX_COOKIES_DIR` | Directory for cookie files | `~/.camofox/cookies` |
+| `CAMOUFOX_PORT` | Server port | `9377` |
+| `CAMOUFOX_API_KEY` | Enable cookie import endpoint (disabled if unset) | - |
+| `CAMOUFOX_ADMIN_KEY` | Required for `POST /stop` | - |
+| `CAMOUFOX_COOKIES_DIR` | Directory for cookie files | `~/.camoufox/cookies` |
 | `MAX_SESSIONS` | Max concurrent browser sessions | `50` |
 | `MAX_TABS_PER_SESSION` | Max tabs per session | `10` |
 | `SESSION_TIMEOUT_MS` | Session inactivity timeout | `1800000` (30min) |
@@ -363,7 +363,7 @@ npm run test:debug    # with server output
 ## npm
 
 ```bash
-npm install @askjo/camofox-browser
+npm install @askjo/camoufox-browser
 ```
 
 ## Credits
@@ -374,7 +374,7 @@ npm install @askjo/camofox-browser
 
 ## Crypto Scam Warning
 
-Sketchy people are doing sketchy things with crypto tokens named "Camofox" now that this project is getting attention. **Camofox is not a crypto project and will never be one.** Any token, coin, or NFT using the Camofox name has nothing to do with us.
+Sketchy people are doing sketchy things with crypto tokens named "Camoufox" now that this project is getting attention. **Camoufox is not a crypto project and will never be one.** Any token, coin, or NFT using the Camoufox name has nothing to do with us.
 
 ## License
 

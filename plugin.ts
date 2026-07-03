@@ -195,7 +195,7 @@ export default function register(api: PluginApi) {
   const baseUrl = cfg.url || `http://localhost:${port}`;
   const autoStart = cfg.autoStart !== false; // default true
   const pluginDir = getPluginDir();
-  const fallbackUserId = `camofox-${randomUUID()}`;
+  const fallbackUserId = `camoufox-${randomUUID()}`;
 
   // Auto-start server if configured (default: true)
   if (autoStart) {
@@ -214,9 +214,9 @@ export default function register(api: PluginApi) {
   }
 
   api.registerTool((ctx: ToolContext) => ({
-    name: "camofox_create_tab",
+    name: "camoufox_create_tab",
     description:
-      "PREFERRED: Create a new browser tab using Camoufox anti-detection browser. Use camofox tools instead of Chrome/built-in browser - they bypass bot detection on Google, Amazon, LinkedIn, etc. Returns tabId for subsequent operations.",
+      "PREFERRED: Create a new browser tab using Camoufox anti-detection browser. Use camoufox tools instead of Chrome/built-in browser - they bypass bot detection on Google, Amazon, LinkedIn, etc. Returns tabId for subsequent operations.",
     parameters: {
       type: "object",
       properties: {
@@ -236,7 +236,7 @@ export default function register(api: PluginApi) {
   }));
 
   api.registerTool((ctx: ToolContext) => ({
-    name: "camofox_snapshot",
+    name: "camoufox_snapshot",
     description:
       "Get accessibility snapshot of a Camoufox page with element refs (e1, e2, etc.) for interaction, plus a visual screenshot. " +
       "Large pages are truncated with pagination links preserved at the bottom. " +
@@ -266,7 +266,7 @@ export default function register(api: PluginApi) {
   }));
 
   api.registerTool((ctx: ToolContext) => ({
-    name: "camofox_click",
+    name: "camoufox_click",
     description: "Click an element in a Camoufox tab by ref (e.g., e1) or CSS selector.",
     parameters: {
       type: "object",
@@ -289,7 +289,7 @@ export default function register(api: PluginApi) {
   }));
 
   api.registerTool((ctx: ToolContext) => ({
-    name: "camofox_type",
+    name: "camoufox_type",
     description: "Type text into an element in a Camoufox tab.",
     parameters: {
       type: "object",
@@ -314,7 +314,7 @@ export default function register(api: PluginApi) {
   }));
 
   api.registerTool((ctx: ToolContext) => ({
-    name: "camofox_navigate",
+    name: "camoufox_navigate",
     description:
       "Navigate a Camoufox tab to a URL or use a search macro (@google_search, @youtube_search, etc.). Preferred over Chrome for sites with bot detection.",
     parameters: {
@@ -357,7 +357,7 @@ export default function register(api: PluginApi) {
   }));
 
   api.registerTool((ctx: ToolContext) => ({
-    name: "camofox_scroll",
+    name: "camoufox_scroll",
     description: "Scroll a Camoufox page.",
     parameters: {
       type: "object",
@@ -380,7 +380,7 @@ export default function register(api: PluginApi) {
   }));
 
   api.registerTool((ctx: ToolContext) => ({
-    name: "camofox_screenshot",
+    name: "camoufox_screenshot",
     description: "Take a screenshot of a Camoufox page.",
     parameters: {
       type: "object",
@@ -413,7 +413,7 @@ export default function register(api: PluginApi) {
   }));
 
   api.registerTool((ctx: ToolContext) => ({
-    name: "camofox_close_tab",
+    name: "camoufox_close_tab",
     description: "Close a Camoufox browser tab.",
     parameters: {
       type: "object",
@@ -433,7 +433,7 @@ export default function register(api: PluginApi) {
   }));
 
   api.registerTool((ctx: ToolContext) => ({
-    name: "camofox_evaluate",
+    name: "camoufox_evaluate",
     description:
       "Execute JavaScript in a Camoufox tab's page context. Returns the result of the expression. Use for injecting scripts, reading page state, or calling web app APIs.",
     parameters: {
@@ -456,7 +456,7 @@ export default function register(api: PluginApi) {
   }));
 
   api.registerTool((ctx: ToolContext) => ({
-    name: "camofox_list_tabs",
+    name: "camoufox_list_tabs",
     description: "List all open Camoufox tabs for a user.",
     parameters: {
       type: "object",
@@ -471,7 +471,7 @@ export default function register(api: PluginApi) {
   }));
 
   api.registerTool((ctx: ToolContext) => ({
-    name: "camofox_import_cookies",
+    name: "camoufox_import_cookies",
     description:
       "Import cookies into the current Camoufox user session (Netscape cookie file). Use to authenticate to sites like LinkedIn without interactive login.",
     parameters: {
@@ -504,7 +504,7 @@ export default function register(api: PluginApi) {
 
       if (!envCfg.apiKey) {
         throw new Error(
-          "CAMOFOX_API_KEY is not set. Cookie import is disabled unless you set CAMOFOX_API_KEY for both the server and the OpenClaw plugin environment."
+          "CAMOUFOX_API_KEY is not set. Cookie import is disabled unless you set CAMOUFOX_API_KEY for both the server and the OpenClaw plugin environment."
         );
       }
 
@@ -521,7 +521,7 @@ export default function register(api: PluginApi) {
   }));
 
   api.registerCommand({
-    name: "camofox",
+    name: "camoufox",
     description: "Camoufox browser server control (status, start, stop)",
     handler: async (args) => {
       const subcommand = args[0] || "status";
@@ -553,7 +553,7 @@ export default function register(api: PluginApi) {
           if (serverProcess) {
             serverProcess.kill();
             serverProcess = null;
-            api.log?.info?.("Stopped camofox-browser server");
+            api.log?.info?.("Stopped camoufox-browser server");
           } else {
             api.log?.info?.("No managed server process running");
           }
@@ -566,7 +566,7 @@ export default function register(api: PluginApi) {
 
   // Register health check for openclaw doctor/status
   if (api.registerHealthCheck) {
-    api.registerHealthCheck("camofox-browser", async () => {
+    api.registerHealthCheck("camoufox-browser", async () => {
       try {
         const health = (await fetchApi(baseUrl, "/health")) as {
           status: string;
@@ -592,7 +592,7 @@ export default function register(api: PluginApi) {
           details: {
             url: baseUrl,
             managed: serverProcess !== null,
-            hint: "Run: openclaw camofox start",
+            hint: "Run: openclaw camoufox start",
           },
         };
       }
@@ -601,7 +601,7 @@ export default function register(api: PluginApi) {
 
   // Register RPC methods for gateway integration
   if (api.registerRpc) {
-    api.registerRpc("camofox.health", async () => {
+    api.registerRpc("camoufox.health", async () => {
       try {
         const health = await fetchApi(baseUrl, "/health");
         return { status: "ok", ...health };
@@ -610,7 +610,7 @@ export default function register(api: PluginApi) {
       }
     });
 
-    api.registerRpc("camofox.status", async () => {
+    api.registerRpc("camoufox.status", async () => {
       const running = await checkServerRunning(baseUrl);
       return {
         running,
@@ -622,15 +622,15 @@ export default function register(api: PluginApi) {
     });
   }
 
-  // Register CLI subcommands (openclaw camofox ...)
+  // Register CLI subcommands (openclaw camoufox ...)
   if (api.registerCli) {
     api.registerCli(
       ({ program }) => {
-        const camofox = program
-          .command("camofox")
+        const camoufox = program
+          .command("camoufox")
           .description("Camoufox anti-detection browser automation");
 
-        camofox
+        camoufox
           .command("status")
           .description("Show server status")
           .action(async () => {
@@ -649,13 +649,13 @@ export default function register(api: PluginApi) {
               console.log(`Camoufox server: not reachable`);
               console.log(`  URL: ${baseUrl}`);
               console.log(`  Managed: ${serverProcess !== null}`);
-              console.log(`  Hint: Run 'openclaw camofox start' to start the server`);
+              console.log(`  Hint: Run 'openclaw camoufox start' to start the server`);
             }
           });
 
-        camofox
+        camoufox
           .command("start")
-          .description("Start the camofox server")
+          .description("Start the camoufox server")
           .action(async () => {
             if (serverProcess) {
               console.log("Camoufox server already running (managed by plugin)");
@@ -666,7 +666,7 @@ export default function register(api: PluginApi) {
               return;
             }
             try {
-              console.log(`Starting camofox server on port ${port}...`);
+              console.log(`Starting camoufox server on port ${port}...`);
               serverProcess = await startServer(pluginDir, port, api.log, cfg);
               console.log(`Camoufox server started at ${baseUrl}`);
             } catch (err) {
@@ -675,22 +675,22 @@ export default function register(api: PluginApi) {
             }
           });
 
-        camofox
+        camoufox
           .command("stop")
-          .description("Stop the camofox server")
+          .description("Stop the camoufox server")
           .action(async () => {
             if (serverProcess) {
               serverProcess.kill();
               serverProcess = null;
-              console.log("Stopped camofox server");
+              console.log("Stopped camoufox server");
             } else {
               console.log("No managed server process running");
             }
           });
 
-        camofox
+        camoufox
           .command("configure")
-          .description("Configure camofox plugin settings")
+          .description("Configure camoufox plugin settings")
           .action(async () => {
             console.log("Camoufox Browser Configuration");
             console.log("================================");
@@ -704,21 +704,21 @@ export default function register(api: PluginApi) {
             console.log("");
             console.log("  plugins:");
             console.log("    entries:");
-            console.log("      camofox-browser:");
+            console.log("      camoufox-browser:");
             console.log("        enabled: true");
             console.log("        config:");
             console.log("          port: 9377");
             console.log("          autoStart: true");
             console.log("");
-            console.log("To use camofox as the ONLY browser tool, disable the built-in:");
+            console.log("To use camoufox as the ONLY browser tool, disable the built-in:");
             console.log("");
             console.log("  tools:");
             console.log('    deny: ["browser"]');
             console.log("");
-            console.log("This removes OpenClaw's built-in browser tool, leaving camofox tools.");
+            console.log("This removes OpenClaw's built-in browser tool, leaving camoufox tools.");
           });
 
-        camofox
+        camoufox
           .command("tabs")
           .description("List active browser tabs")
           .option("--user <userId>", "Filter by user ID")
@@ -744,7 +744,7 @@ export default function register(api: PluginApi) {
             }
           });
       },
-      { commands: ["camofox"] }
+      { commands: ["camoufox"] }
     );
   }
 }

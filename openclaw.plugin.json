@@ -1,6 +1,6 @@
 {
-  "id": "camofox-browser",
-  "name": "Camofox Browser",
+  "id": "camoufox-browser",
+  "name": "Camoufox Browser",
   "description": "Anti-detection browser automation for AI agents using Camoufox (Firefox-based)",
   "version": "1.4.1",
   "configSchema": {
@@ -17,7 +17,7 @@
       },
       "autoStart": {
         "type": "boolean",
-        "description": "Auto-start the camofox-browser server with the Gateway",
+        "description": "Auto-start the camoufox-browser server with the Gateway",
         "default": true
       },
       "maxSessions": {
