@@ -7,6 +7,7 @@ variables:
   NPM_REGISTRY: "http://nexus-nexus3.nexus.svc.cluster.local:8081/repository/npm-proxy"
   NEXUS_DOCKER_GROUP: "nexus-nexus3.nexus.svc.cluster.local:8083"
   NEXUS_DOCKER_HOSTED: "nexus-nexus3.nexus.svc.cluster.local:8082"
+  ORBSTACK_REGISTRY: "docker-registry.gitlab.svc.cluster.local:5000"
 
 build-image:
   stage: build
@@ -32,16 +33,17 @@ build-image:
       }
       JSON
   script:
-    - echo "Building camofox-browser for amd64 (Nexus-backed Kaniko)"
+    - echo "Building camoufox-browser for arm64 (OrbStack — Kaniko + Nexus cache + standalone registry push)"
     - |
       /kaniko/executor \
         --dockerfile=${DOCKERFILE} \
         --context=${CI_PROJECT_DIR} \
-        --destination=${NEXUS_DOCKER_HOSTED}/pedro/homelab-images/camofox-browser:${CI_COMMIT_SHORT_SHA} \
-        --destination=${NEXUS_DOCKER_HOSTED}/pedro/homelab-images/camofox-browser:latest \
+        --destination=${ORBSTACK_REGISTRY}/root/camoufox-browser:${CI_COMMIT_SHORT_SHA} \
+        --destination=${ORBSTACK_REGISTRY}/root/camoufox-browser:arm64-latest \
         --build-arg=NPM_REGISTRY=${NPM_REGISTRY} \
+        --build-arg=CAMOUFOX_ARCH=arm64 \
         --cache=true \
-        --cache-repo=${NEXUS_DOCKER_HOSTED}/${CI_PROJECT_PATH}/camofox-browser-cache \
+        --cache-repo=${NEXUS_DOCKER_HOSTED}/${CI_PROJECT_PATH}/camoufox-browser-cache \
         --cache-ttl=336h \
         --cache-copy-layers=true \
         --cache-run-layers=true \
@@ -49,8 +51,10 @@ build-image:
         --registry-map="docker.io=${NEXUS_DOCKER_GROUP};registry.k8s.io=${NEXUS_DOCKER_GROUP};gcr.io=${NEXUS_DOCKER_GROUP};ghcr.io=${NEXUS_DOCKER_GROUP};quay.io=${NEXUS_DOCKER_GROUP};mcr.microsoft.com=${NEXUS_DOCKER_GROUP};cgr.dev=${NEXUS_DOCKER_GROUP};mirror.gcr.io=${NEXUS_DOCKER_GROUP}" \
         --skip-tls-verify-registry=${NEXUS_DOCKER_GROUP} \
         --skip-tls-verify-registry=${NEXUS_DOCKER_HOSTED} \
+        --skip-tls-verify-registry=${ORBSTACK_REGISTRY} \
         --insecure \
         --insecure-pull \
+        --insecure-registry=${ORBSTACK_REGISTRY} \
         --snapshot-mode=redo \
         --use-new-run=true \
         --push-retry=3 \
@@ -66,11 +70,16 @@ build-image:
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
       changes:
-        - src/**/*
+        - lib/**/*
+        - tests/**/*
         - Dockerfile
         - .gitlab-ci.yml
         - package.json
         - package-lock.json
+        - plugin.ts
+        - server.js
+        - run.sh
+        - openclaw.plugin.json
     - if: $CI_PIPELINE_SOURCE == "web"
   tags:
-    - kubernetes
+    - orbstack
